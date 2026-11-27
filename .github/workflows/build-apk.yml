@@ -70,13 +70,13 @@ jobs:
           npx cap sync android
 
           python3 -c '
-p = "android/app/build.gradle"
-s = open(p).read()
-bom = "    implementation platform(\"org.jetbrains.kotlin:kotlin-bom:1.8.22\")\n"
-if "kotlin-bom" not in s and "dependencies {" in s:
-    s = s.replace("dependencies {\n", "dependencies {\n" + bom, 1)
-open(p, "w").write(s)
-'
+          p = "android/app/build.gradle"
+          s = open(p).read()
+          bom = "    implementation platform(\"org.jetbrains.kotlin:kotlin-bom:1.8.22\")\n"
+          if "kotlin-bom" not in s and "dependencies {" in s:
+              s = s.replace("dependencies {\n", "dependencies {\n" + bom, 1)
+          open(p, "w").write(s)
+          '
 
       - name: Assemble Debug APK
         env:
