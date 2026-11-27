@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lytream — Rap Lyrics & Beat Workspace</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Noto Sans & Noto Serif Sinhala from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif+Sinhala:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    // Configure Tailwind to support class-based dark mode, Noto Sans English/UI, and Noto Serif Sinhala script
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans"', '"Noto Serif Sinhala"', 'sans-serif'],
+            serif: ['"Noto Serif Sinhala"', '"Noto Sans"', 'sans-serif'],
+            sinhala: ['"Noto Serif Sinhala"', '"Noto Sans"', 'sans-serif'],
+            mono: ['"Noto Sans"', '"Noto Serif Sinhala"', 'sans-serif'],
+          },
+          colors: {
+            accent: {
+              DEFAULT: '#000000',
+              glow: '#262626',
+              teal: '#14b8a6',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Solid Black & Gray (Dark) and Solid White & Gray (Light) Design Tokens */
+    :root {
+      --bg-canvas: #ffffff;
+      --surface-panel: #f4f4f5;
+      --surface-pill: #e4e4e7;
+      --surface-track: #e4e4e7;
+      --surface-active: #d4d4d8;
+      --border-subtle: #d4d4d8;
+      --text-primary: #000000;
+      --text-secondary: #27272a;
+    }
+
+    html.dark {
+      --bg-canvas: #000000;
+      --surface-panel: #141414;
+      --surface-pill: #1e1e1e;
+      --surface-track: #1e1e1e;
+      --surface-active: #2a2a2a;
+      --border-subtle: #2e2e2e;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Sans', 'Noto Serif Sinhala', sans-serif;
+    }
+
+    body,
+    button,
+    input,
+    select,
+    textarea {
+      font-family: 'Noto Sans', 'Noto Serif Sinhala', sans-serif;
+    }
+
+    .font-sinhala,
+    .lyrics-textarea,
+    #scratchInput {
+      font-family: 'Noto Serif Sinhala', 'Noto Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100dvh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Enforce pure white (#FFFFFF) letters in Dark Mode and pure black (#000000) letters in Light Mode */
+    html.dark body,
+    html.dark h1,
+    html.dark h2,
+    html.dark p,
+    html.dark span,
+    html.dark label,
+    html.dark button,
+    html.dark input,
+    html.dark select,
+    html.dark textarea,
+    html.dark .lyrics-gutter {
+      color: #ffffff;
+    }
+
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #8e8e93 !important;
+      opacity: 1;
+    }
+
+    html:not(.dark) body,
+    html:not(.dark) h1,
+    html:not(.dark) h2,
+    html:not(.dark) p,
+    html:not(.dark) span,
+    html:not(.dark) label,
+    html:not(.dark) button,
+    html:not(.dark) input,
+    html:not(.dark) select,
+    html:not(.dark) textarea,
+    html:not(.dark) .lyrics-gutter {
+      color: #000000;
+    }
+
+    html:not(.dark) input::placeholder,
+    html:not(.dark) textarea::placeholder {
+      color: #52525b !important;
+      opacity: 1;
+    }
+
+    /* Inverted contrast for solid primary action buttons */
+    html.dark #playPauseBtn,
+    html.dark #playPauseBtn *,
+    html.dark #newTrackBtn,
+    html.dark #newTrackBtn *,
+    html.dark #trackCountBadge,
+    html.dark #openScratchpadBtn > span:last-child,
+    html.dark #scratchpadForm button[type="submit"],
+    html.dark .badge-solid-invert {
+      color: #000000 !important;
+    }
+
+    html:not(.dark) #playPauseBtn,
+    html:not(.dark) #playPauseBtn *,
+    html:not(.dark) #newTrackBtn,
+    html:not(.dark) #newTrackBtn *,
+    html:not(.dark) #trackCountBadge,
+    html:not(.dark) #openScratchpadBtn > span:last-child,
+    html:not(.dark) #scratchpadForm button[type="submit"],
+    html:not(.dark) .badge-solid-invert {
+      color: #ffffff !important;
+    }
+
+    html:not(.dark) #openScratchpadBtn > span:first-child > span:first-child,
+    html:not(.dark) #openScratchpadBtn > span:first-child > span:first-child * {
+      color: #ffffff !important;
+    }
+
+    html.dark #openScratchpadBtn > span:first-child > span:first-child,
+    html.dark #openScratchpadBtn > span:first-child > span:first-child * {
+      color: #000000 !important;
+    }
+
+    /* Solid Flat Panels (Zero Blur / Zero Glass Transparency) */
+    .glass-panel {
+      background-color: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Solid Flat Pills & Interactive Controls */
+    .glass-pill {
+      background-color: var(--surface-pill);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .glass-pill:hover {
+      background-color: var(--surface-active);
+    }
+
+    /* Solid Segmented Tab Track Container */
+    .glass-tab-track {
+      background-color: var(--surface-track);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Individual Solid Tab (Inactive & Active States) */
+    .glass-tab {
+      background-color: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .glass-tab:hover {
+      background-color: var(--surface-active);
+      color: var(--text-primary);
+    }
+
+    .glass-tab-active {
+      background-color: var(--surface-active) !important;
+      border: 1px solid var(--border-subtle) !important;
+      color: var(--text-primary) !important;
+      font-weight: 700;
+    }
+
+    /* Custom range slider for timeline scrubbing */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #d4d4d8;
+      outline: none;
+      cursor: pointer;
+    }
+
+    html.dark input[type="range"].glass-slider {
+      background: #2e2e2e;
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #000000;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    html.dark input[type="range"].glass-slider::-webkit-slider-thumb {
+      background: #ffffff;
+      border: 2px solid #000000;
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Synchronized bar/line gutter & editor styling */
+    .lyrics-gutter {
+      user-select: none;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lyrics-textarea {
+      font-family: 'Noto Serif Sinhala', 'Noto Sans', sans-serif;
+      resize: none;
+      background: transparent;
+      outline: none;
+      line-height: 1.95;
+      tab-size: 4;
+    }
+
+    /* Hide scrollbars cleanly where appropriate */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Slide-up scratchpad drawer transition */
+    .scratchpad-drawer {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-neutral-500/30">
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div
+    id="toastBanner"
+    role="status"
+    aria-live="polite"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300"
+  >
+    <div class="glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 text-black dark:text-white shadow-md">
+      <span class="w-2 h-2 rounded-full bg-black dark:bg-white"></span>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <!-- Main Single-Window App Container -->
+  <div class="max-w-3xl mx-auto min-h-dvh flex flex-col px-3 sm:px-5 pt-3 pb-24 gap-3">
+
+    <!-- =========================================================
+         APP HEADER: Brand 'Lytream', Made In Sri Lanka, Theme Toggle
+         ========================================================= -->
+    <header class="glass-panel rounded-3xl px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Solid App Logo Mark -->
+        <div class="w-10 h-10 rounded-2xl bg-black dark:bg-white border border-[#D4D4D8] dark:border-[#2E2E2E] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white dark:text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18" />
+            <path d="M8 8v8" />
+            <path d="M16 7v10" />
+            <path d="M4 11v2" />
+            <path d="M20 10v4" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+      <!-- Right Header Actions: Home View Toggle, Track Switcher Drawer Toggle & Dark/Light Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="openHomeBtn"
+          type="button"
+          class="glass-pill px-3 py-2 rounded-2xl text-xs font-sans font-semibold flex items-center gap-1.5 active:scale-95 transition"
+          title="Projects Home & Recycle Bin"
+        >
+          <svg class="w-4 h-4 text-black dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Home</span>
+          <span id="homeCountBadge" class="px-1.5 py-0.2 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] badge-solid-invert">1</span>
+        </button>
+
+        <button
+          id="toggleTracksBtn"
+          type="button"
+          class="glass-pill px-3 py-2 rounded-2xl text-xs font-sans font-semibold flex items-center gap-1.5 active:scale-95 transition"
+          title="Tracks & Beats"
+        >
+          <svg class="w-4 h-4 text-black dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+          <span class="hidden sm:inline">Beats</span>
+          <span id="trackCountBadge" class="px-1.5 py-0.2 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px]">1</span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle Dark or Light Mode"
+          class="glass-pill p-2.5 rounded-2xl active:scale-95 transition text-black dark:text-white"
+          title="Dark / Light Mode"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         DEDICATED PROJECTS HOME & RECYCLE BIN VIEW
+         ========================================================= -->
+    <section id="projectsHomeView" aria-label="Projects Home" class="glass-panel rounded-3xl p-4 sm:p-5 hidden flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#D4D4D8] dark:border-[#2E2E2E]">
+        <div>
+          <h2 class="font-sans text-base sm:text-lg font-bold text-black dark:text-white">Projects Home</h2>
+          <p class="font-sans text-xs text-black dark:text-white">Manage your tracks, move to Recycle Bin, or restore deleted projects.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div role="tablist" aria-label="Projects Home Tabs" class="glass-tab-track p-1 rounded-2xl inline-flex items-center gap-1">
+            <button
+              id="homeTabActiveBtn"
+              type="button"
+              role="tab"
+              class="home-view-tab glass-tab glass-tab-active px-3 py-1.5 rounded-xl text-xs"
+            >
+              Projects (<span id="activeProjectsTabCount">1</span>)
+            </button>
+            <button
+              id="homeTabBinBtn"
+              type="button"
+              role="tab"
+              class="home-view-tab glass-tab px-3 py-1.5 rounded-xl text-xs"
+            >
+              Recycle Bin (<span id="recycleBinTabCount">0</span>)
+            </button>
+          </div>
+
+          <button
+            id="homeNewProjectBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-sans font-bold bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black active:scale-95 transition"
+          >
+            + New Project
+          </button>
+
+          <button
+            id="backToWorkspaceBtn"
+            type="button"
+            class="glass-pill px-3 py-2 rounded-xl text-xs font-sans font-bold active:scale-95 transition"
+          >
+            Open Editor →
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Projects Grid -->
+      <div id="homeActiveProjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <!-- Recycle Bin Panel -->
+      <div id="homeRecycleBinPanel" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-sans font-semibold text-black dark:text-white">
+            Deleted projects stay in Recycle Bin until restored or permanently deleted.
+          </span>
+          <button
+            id="emptyRecycleBinBtn"
+            type="button"
+            class="glass-pill px-3 py-1.5 rounded-xl text-xs font-sans font-bold active:scale-95 transition"
+          >
+            Empty Bin
+          </button>
+        </div>
+        <div id="homeRecycleBinList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         COLLAPSIBLE TRACKS / BEATS SWITCHER & LOADER PANEL
+         ========================================================= -->
+    <section id="tracksDrawerPanel" class="glass-panel rounded-3xl p-4 hidden flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-sans text-xs font-bold uppercase tracking-wider text-black dark:text-white">
+          Your Beat Projects & Tracks
+        </h2>
+        <button
+          id="newTrackBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-sans font-semibold bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black border border-[#D4D4D8] dark:border-[#2E2E2E] active:scale-95 transition"
+        >
+          + New Track
+        </button>
+      </div>
+
+      <!-- Track List Container -->
+      <div id="trackListContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+
+      <!-- Segmented Solid Tabs for Beat Source Selection -->
+      <div class="pt-2 border-t border-[#D4D4D8] dark:border-[#2E2E2E] flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-black dark:text-white">
+            Beat Source Mode
+          </span>
+          <div id="beatSourceTabs" role="tablist" aria-label="Beat Source Mode" class="glass-tab-track p-1 rounded-2xl inline-flex items-center gap-1">
+            <button
+              type="button"
+              role="tab"
+              data-source-tab="local"
+              class="source-mode-tab glass-tab glass-tab-active px-3 py-1.5 rounded-xl text-xs"
+            >
+              MP3 / WAV
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-source-tab="youtube"
+              class="source-mode-tab glass-tab px-3 py-1.5 rounded-xl text-xs"
+            >
+              YouTube
+            </button>
+          </div>
+        </div>
+
+        <!-- Load Beat Source: YouTube URL or Local MP3/WAV File -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- YouTube Beat Input -->
+          <div id="ytSourceCard" class="glass-pill rounded-2xl p-2.5 flex flex-col gap-1.5">
+            <label for="ytUrlInput" class="text-[11px] font-semibold text-black dark:text-white">
+              YouTube Beat Link / URL
+            </label>
+            <div class="flex gap-1.5">
+              <input
+                id="ytUrlInput"
+                type="url"
+                placeholder="https://youtube.com/watch?v=... or youtu.be/..."
+                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#141414] border border-[#D4D4D8] dark:border-[#2E2E2E] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
+              />
+              <button
+                id="loadYtBtn"
+                type="button"
+                class="bg-[#D4D4D8] dark:bg-[#2A2A2A] border border-[#D4D4D8] dark:border-[#2E2E2E] px-3 py-2 rounded-xl text-xs font-bold text-black dark:text-white shrink-0 active:scale-95 transition"
+              >
+                Load YT
+              </button>
+            </div>
+            <p class="font-sinhala text-[11px] leading-relaxed text-black dark:text-white">
+              Embedding allow කරපු YouTube videos විතරයි player එකේ play වෙන්නේ. Support නැත්නම් ඔයා සතුව තියෙන MP3/WAV beat file එක upload කරලා playbar එකෙන් play කරන්න පුළුවන්.
+            </p>
+            <p class="font-sans text-[11px] leading-relaxed text-black dark:text-white">
+              Embedded playback only works for YouTube videos that allow embedding. If not supported, upload an MP3/WAV beat file to play on the playbar.
+            </p>
+          </div>
+
+          <!-- Local Audio File Upload (MP3 / WAV / OGG / M4A) -->
+          <div id="localSourceCard" class="glass-pill rounded-2xl p-2.5 flex flex-col gap-1.5">
+            <label for="localAudioInput" class="text-[11px] font-semibold text-black dark:text-white">
+              Local Beat File (MP3 / WAV)
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#141414] border border-dashed border-[#D4D4D8] dark:border-[#2E2E2E] hover:border-black dark:hover:border-white cursor-pointer transition">
+              <span id="localFileLabel" class="truncate text-black dark:text-white">Choose MP3 or WAV from device...</span>
+              <span class="ml-2 px-2.5 py-0.5 rounded-lg bg-[#E4E4E7] dark:bg-[#1E1E1E] border border-[#D4D4D8] dark:border-[#2E2E2E] text-black dark:text-white font-semibold shrink-0">Browse</span>
+              <input id="localAudioInput" type="file" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         1. TOP BEAT DECK (Empty State + YouTube Link + Local Audio + Clean Playbar)
+         ========================================================= -->
+    <section id="workspaceBeatDeck" aria-label="Beat Deck" class="glass-panel rounded-3xl p-3.5 sm:p-4 flex flex-col gap-3">
+      <!-- Active Track Title & Beat Status / Remove Action -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-black dark:bg-white shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <input
+              id="trackTitleInput"
+              type="text"
+              value="Untitled Track"
+              aria-label="Track Title"
+              class="font-sans text-sm sm:text-base font-semibold bg-transparent border-b border-transparent hover:border-[#D4D4D8] dark:hover:border-[#2E2E2E] focus:border-black dark:focus:border-white focus:outline-none w-full truncate"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="beatSourceBadge" class="px-2.5 py-1 rounded-full text-[11px] font-sans font-semibold bg-[#E4E4E7] dark:bg-[#1E1E1E] text-black dark:text-white border border-[#D4D4D8] dark:border-[#2E2E2E]">
+            No Beat Loaded
+          </span>
+          <!-- Prominent Remove Beat Button (shown when a local audio file or YouTube link is loaded) -->
+          <button
+            id="removeBeatBtn"
+            type="button"
+            class="hidden glass-pill px-2.5 py-1 rounded-full text-[11px] font-sans font-bold items-center gap-1 active:scale-95 transition border-black/30 dark:border-white/30"
+            title="Remove Loaded Beat"
+          >
+            <svg class="w-3.5 h-3.5 text-black dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty / Ready State Prompt (shown when NO beat is loaded) -->
+      <div id="emptyBeatPrompt" class="rounded-2xl bg-white dark:bg-[#000000] border border-dashed border-[#D4D4D8] dark:border-[#2E2E2E] p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="font-sans text-xs font-bold text-black dark:text-white">No beat loaded yet</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Quick Upload MP3 / WAV -->
+          <label class="glass-pill px-3 py-2.5 rounded-xl text-xs font-sans font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+            <svg class="w-4 h-4 text-black dark:text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Upload MP3 / WAV</span>
+            <input id="quickLocalAudioInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+
+          <!-- Quick Paste YouTube Link -->
+          <div class="flex gap-1.5">
+            <input
+              id="quickYtUrlInput"
+              type="url"
+              placeholder="Paste YouTube beat link..."
+              class="w-full px-3 py-2 rounded-xl text-xs bg-[#F4F4F5] dark:bg-[#141414] border border-[#D4D4D8] dark:border-[#2E2E2E] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
+            />
+            <button
+              id="quickLoadYtBtn"
+              type="button"
+              class="bg-[#E4E4E7] dark:bg-[#1E1E1E] hover:bg-[#D4D4D8] dark:hover:bg-[#2A2A2A] border border-[#D4D4D8] dark:border-[#2E2E2E] px-3 py-2 rounded-xl text-xs font-bold text-black dark:text-white shrink-0 active:scale-95 transition"
+            >
+              Load
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- YouTube Embed Container (shown when a YouTube beat is loaded) -->
+      <div id="ytEmbedWrapper" class="hidden rounded-2xl overflow-hidden border border-[#D4D4D8] dark:border-[#2E2E2E] bg-black w-full mx-auto">
+        <div id="ytPlayerContainer" class="aspect-video max-h-48 w-full">
+          <div id="ytPlayerMount" class="w-full h-full"></div>
+        </div>
+
+        <!-- Fallback Card when YouTube blocks embedding or throws Error 153 / 150 / 101 / 2 -->
+        <div id="ytErrorFallback" class="hidden p-4 bg-[#F4F4F5] dark:bg-[#141414] flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1">
+              <p class="font-sans text-xs font-bold text-black dark:text-white">
+                YouTube Embed Blocked (Error <span id="ytErrorCodeLabel">153</span>)
+              </p>
+              <p class="font-sans text-[11px] leading-relaxed text-black dark:text-white">
+                Embedded playback only works for YouTube videos that allow embedding. If not supported, upload an MP3/WAV beat file to play on the playbar.
+              </p>
+            </div>
+            <span id="ytFallbackVideoId" class="px-2 py-0.5 rounded-lg text-[10px] font-sans font-bold bg-[#E4E4E7] dark:bg-[#1E1E1E] border border-[#D4D4D8] dark:border-[#2E2E2E] shrink-0"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              id="ytWatchExternalLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="glass-pill px-3 py-2 rounded-xl text-xs font-sans font-bold inline-flex items-center gap-1.5 active:scale-95 transition"
+            >
+              <span>Watch on YouTube ↗</span>
+            </a>
+
+            <button
+              id="ytCopyLinkBtn"
+              type="button"
+              class="glass-pill px-3 py-2 rounded-xl text-xs font-sans font-semibold inline-flex items-center gap-1.5 active:scale-95 transition"
+            >
+              <span>Copy Link</span>
+            </button>
+
+            <label class="px-3 py-2 rounded-xl text-xs font-sans font-bold bg-black text-white dark:bg-white dark:text-black border border-[#D4D4D8] dark:border-[#2E2E2E] inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+              <span>Upload MP3 / WAV Beat</span>
+              <input id="ytFallbackAudioInput" type="file" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden HTML5 Audio Element for Local MP3/WAV files -->
+      <audio id="localAudioElement" preload="metadata"></audio>
+
+      <!-- Clean Playbar for Local Audio (Play/Pause, -5s, Timeline Scrubber & Time) -->
+      <div id="localPlaybarWrapper" class="hidden flex-col gap-2.5 pt-0.5">
+        <div class="flex items-center gap-2.5">
+          <span id="currentTimeLabel" class="font-sans text-[11px] font-mono text-black dark:text-white w-10">0:00</span>
+          <div class="relative flex-1 flex items-center">
+            <input
+              id="timelineSlider"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              aria-label="Beat Timeline"
+              class="glass-slider w-full"
+            />
+          </div>
+          <span id="durationTimeLabel" class="font-sans text-[11px] font-mono text-black dark:text-white w-10 text-right">0:00</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-4">
+          <!-- Jump Back 5s -->
+          <button
+            id="jumpBackBtn"
+            type="button"
+            class="glass-pill px-3.5 py-2 rounded-2xl font-sans text-xs font-bold flex items-center gap-1.5 active:scale-95 transition"
+            title="Jump Back 5 Seconds"
+          >
+            <svg class="w-4 h-4 text-black dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>-5s</span>
+          </button>
+
+          <!-- Solid Inverted Play / Pause Button -->
+          <button
+            id="playPauseBtn"
+            type="button"
+            aria-label="Play or Pause Beat"
+            class="w-12 h-12 rounded-full bg-black dark:bg-white text-white dark:text-black border border-[#D4D4D8] dark:border-[#2E2E2E] flex items-center justify-center active:scale-95 transition"
+          >
+            <!-- Play Icon -->
+            <svg id="playIcon" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <!-- Pause Icon -->
+            <svg id="pauseIcon" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. CENTER LYRICS PAD (Noto Serif Sinhala, Tags, Bars, Font Size)
+         ========================================================= -->
+    <section id="workspaceLyricsPad" aria-label="Lyrics Editor" class="glass-panel rounded-3xl p-3.5 sm:p-5 flex-1 flex flex-col gap-3 min-h-[360px]">
+      <!-- Lyrics Toolbar: Section Tags, Bar Numbers Toggle, Font Size A- / A+, Copy -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D4D4D8] dark:border-[#2E2E2E]">
+        <!-- Section Tag Quick Insert Solid Pills -->
+        <div id="sectionTagsBar" class="glass-tab-track p-1 rounded-2xl flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button type="button" data-section="[Intro]" class="section-chip glass-pill px-2.5 py-1 rounded-xl text-xs font-semibold hover:border-black dark:hover:border-white active:scale-95 transition shrink-0">Intro</button>
+          <button type="button" data-section="[Verse 1]" class="section-chip glass-pill px-2.5 py-1 rounded-xl text-xs font-semibold hover:border-black dark:hover:border-white active:scale-95 transition shrink-0">Verse 1</button>
+          <button type="button" data-section="[Hook]" class="section-chip glass-pill px-2.5 py-1 rounded-xl text-xs font-semibold hover:border-black dark:hover:border-white active:scale-95 transition shrink-0">Hook</button>
+          <button type="button" data-section="[Verse 2]" class="section-chip glass-pill px-2.5 py-1 rounded-xl text-xs font-semibold hover:border-black dark:hover:border-white active:scale-95 transition shrink-0">Verse 2</button>
+          <button type="button" data-section="[Bridge]" class="section-chip glass-pill px-2.5 py-1 rounded-xl text-xs font-semibold hover:border-black dark:hover:border-white active:scale-95 transition shrink-0">Bridge</button>
+          <button type="button" data-section="[Outro]" class="section-chip glass-pill px-2.5 py-1 rounded-xl text-xs font-semibold hover:border-black dark:hover:border-white active:scale-95 transition shrink-0">Outro</button>
+        </div>
+
+        <!-- Editor Controls: Bars Toggle, A-, A+, Copy Lyrics -->
+        <div class="flex items-center gap-1.5 ml-auto">
+          <button
+            id="toggleBarsBtn"
+            type="button"
+            class="glass-pill px-2.5 py-1.5 rounded-xl text-xs font-sans font-semibold flex items-center gap-1 active:scale-95 transition"
+            title="Toggle Line / Bar Numbers"
+          >
+            <span>Bars</span>
+            <span id="barsStatusDot" class="w-1.5 h-1.5 rounded-full bg-black dark:bg-white"></span>
+          </button>
+
+          <button
+            id="fontDecreaseBtn"
+            type="button"
+            aria-label="Decrease Font Size"
+            class="glass-pill px-2.5 py-1.5 rounded-xl text-xs font-sans font-bold active:scale-95 transition"
+          >
+            A-
+          </button>
+
+          <button
+            id="fontIncreaseBtn"
+            type="button"
+            aria-label="Increase Font Size"
+            class="glass-pill px-2.5 py-1.5 rounded-xl text-xs font-sans font-bold active:scale-95 transition"
+          >
+            A+
+          </button>
+
+          <button
+            id="copyLyricsBtn"
+            type="button"
+            class="glass-pill px-2.5 py-1.5 rounded-xl text-xs font-sans font-semibold text-black dark:text-white active:scale-95 transition"
+            title="Copy Full Lyrics"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Area with Synchronized Line/Bar Gutter + Noto Serif Sinhala Textarea -->
+      <div class="relative flex-1 flex rounded-2xl bg-white dark:bg-[#000000] border border-[#D4D4D8] dark:border-[#2E2E2E] overflow-hidden min-h-[260px]">
+        <!-- Bar / Line Numbers Gutter -->
+        <div
+          id="barNumbersGutter"
+          aria-hidden="true"
+          class="lyrics-gutter py-3.5 pl-3 pr-2 text-xs font-sans text-black dark:text-white border-r border-[#D4D4D8] dark:border-[#2E2E2E] select-none overflow-hidden"
+          style="font-size: 17px; line-height: 1.95;"
+        >
+          1
+        </div>
+
+        <!-- Main Lyrics Textarea -->
+        <textarea
+          id="lyricsEditor"
+          spellcheck="false"
+          placeholder="Start Your Hype"
+          class="lyrics-textarea flex-1 py-3.5 px-3.5 text-black dark:text-white overflow-y-auto"
+          style="font-size: 17px;"
+        ></textarea>
+      </div>
+
+      <!-- Footer Stats: Bar Count, Word Count, Auto-Save Status -->
+      <div class="flex items-center justify-between text-[11px] font-sans text-black dark:text-white px-1">
+        <div class="flex items-center gap-3">
+          <span id="barCountStat">0 Bars</span>
+          <span id="wordCountStat">0 Words</span>
+          <span id="fontSizeStat">17px</span>
+        </div>
+        <span id="autoSaveLabel" class="text-black dark:text-white font-medium">
+          Auto-saved locally
+        </span>
+      </div>
+    </section>
+
+    <!-- Footer Credit -->
+    <footer class="text-center text-[11px] text-black dark:text-white py-1">
+      Lytream • Made In Sri Lanka 🇱🇰
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       3. BOTTOM / SLIDE-UP SCRATCHPAD DRAWER
+          (Quick Sinhala/English Rhymes, Punchlines & Ad-libs)
+         ========================================================= -->
+  <!-- Floating Dock Trigger Bar at Bottom -->
+  <div class="fixed bottom-3 inset-x-0 z-30 px-3 sm:px-5 pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
+      <button
+        id="openScratchpadBtn"
+        type="button"
+        class="w-full glass-pill rounded-2xl px-4 py-3 flex items-center justify-between active:scale-[0.99] transition shadow-md"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-black dark:bg-white border border-[#D4D4D8] dark:border-[#2E2E2E] text-white dark:text-black flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </span>
+          <div class="text-left">
+            <div class="font-sans text-xs sm:text-sm font-bold text-black dark:text-white">Scratchpad: Rhymes, Punchlines & Ad-libs</div>
+          </div>
+        </div>
+
+        <span class="px-3 py-1 rounded-xl bg-black text-white dark:bg-white dark:text-black font-sans text-xs font-bold">
+          Slide Up ↑
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Drawer Backdrop -->
+  <div
+    id="scratchpadBackdrop"
+    class="fixed inset-0 z-40 bg-black/75 opacity-0 pointer-events-none transition-opacity duration-300"
+  ></div>
+
+  <!-- Slide-Up Scratchpad Drawer Panel -->
+  <aside
+    id="scratchpadDrawer"
+    aria-label="Scratchpad Drawer"
+    class="scratchpad-drawer fixed bottom-0 inset-x-0 z-50 translate-y-full pointer-events-none"
+  >
+    <div class="max-w-3xl mx-auto glass-panel rounded-t-3xl p-4 sm:p-5 max-h-[78dvh] flex flex-col gap-3.5 pointer-events-auto border-b-0">
+      <!-- Grab Handle & Header -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-11 h-1.5 rounded-full bg-[#D4D4D8] dark:bg-[#2E2E2E]"></div>
+        <div class="w-full flex items-center justify-between">
+          <div>
+            <h2 class="font-sans text-sm sm:text-base font-bold text-black dark:text-white">Rhyme, Punchline & Ad-lib Scratchpad</h2>
+          </div>
+          <button
+            id="closeScratchpadBtn"
+            type="button"
+            class="glass-pill px-3 py-1.5 rounded-xl font-sans text-xs font-bold active:scale-95 transition"
+          >
+            Done ↓
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Solid Tabs -->
+      <div class="glass-tab-track p-1 rounded-2xl inline-flex items-center gap-1 overflow-x-auto no-scrollbar self-start">
+        <button data-cat="all" type="button" class="sp-tab glass-tab glass-tab-active px-3 py-1.5 rounded-xl text-xs">All</button>
+        <button data-cat="rhyme" type="button" class="sp-tab glass-tab px-3 py-1.5 rounded-xl text-xs">Rhymes</button>
+        <button data-cat="punchline" type="button" class="sp-tab glass-tab px-3 py-1.5 rounded-xl text-xs">Punchlines</button>
+        <button data-cat="adlib" type="button" class="sp-tab glass-tab px-3 py-1.5 rounded-xl text-xs">Ad-libs</button>
+      </div>
+
+      <!-- Add New Quick Note / Rhyme / Ad-lib -->
+      <form id="scratchpadForm" class="flex flex-col sm:flex-row gap-2">
+        <select
+          id="scratchCategorySelect"
+          aria-label="Scratchpad Category"
+          class="px-3 py-2 rounded-xl text-xs font-sans font-semibold bg-white dark:bg-[#1E1E1E] border border-[#D4D4D8] dark:border-[#2E2E2E] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
+        >
+          <option value="rhyme">Rhyme</option>
+          <option value="punchline">Punchline</option>
+          <option value="adlib">Ad-lib</option>
+        </select>
+
+        <input
+          id="scratchInput"
+          type="text"
+          placeholder="Rhyme, punchline or ad-lib..."
+          class="flex-1 px-3.5 py-2 rounded-xl text-sm font-sinhala bg-white dark:bg-[#1E1E1E] border border-[#D4D4D8] dark:border-[#2E2E2E] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
+        />
+
+        <button
+          type="submit"
+          class="px-4 py-2 rounded-xl text-xs font-sans font-bold bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black active:scale-95 transition shrink-0"
+        >
+          + Save Note
+        </button>
+      </form>
+
+      <!-- Scratchpad Cards List (One-Tap Insert into Lyrics Pad) -->
+      <div id="scratchpadList" class="overflow-y-auto flex flex-col gap-2 pr-0.5 pb-2"></div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (Local Audio + YouTube Embed +
+       Lyrics Pad + Scratchpad + localStorage Persistence)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'lytream_workspace_v2';
+
+      // Clean empty default workspace — no preset beats or sample scratchpad notes
+      const DEFAULT_STATE = {
+        theme: 'dark',
+        fontSize: 17,
+        showBars: true,
+        viewMode: 'workspace', // 'workspace' | 'home'
+        homeTab: 'active', // 'active' | 'bin'
+        activeTrackId: 'track-1',
+        tracks: [
+          {
+            id: 'track-1',
+            title: 'Untitled Track',
+            sourceType: 'none', // 'none' | 'local' | 'youtube'
+            youtubeId: '',
+            localFileName: '',
+            lyrics: '',
+            updatedAt: Date.now()
+          }
+        ],
+        recycleBin: [],
+        scratchpad: [],
+        scratchFilter: 'all'
+      };
+
+      // Runtime State (not persisted across reload for object URLs or YT player instance)
+      let state = loadState();
+      let localObjectUrl = null;
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let ytApiLoading = false;
+      let isScrubbing = false;
+      let saveTimeout = null;
+
+      // DOM Element References
+      const els = {
+        html: document.documentElement,
+        toastBanner: document.getElementById('toastBanner'),
+        toastMessage: document.getElementById('toastMessage'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        openHomeBtn: document.getElementById('openHomeBtn'),
+        homeCountBadge: document.getElementById('homeCountBadge'),
+        projectsHomeView: document.getElementById('projectsHomeView'),
+        homeTabActiveBtn: document.getElementById('homeTabActiveBtn'),
+        homeTabBinBtn: document.getElementById('homeTabBinBtn'),
+        activeProjectsTabCount: document.getElementById('activeProjectsTabCount'),
+        recycleBinTabCount: document.getElementById('recycleBinTabCount'),
+        homeNewProjectBtn: document.getElementById('homeNewProjectBtn'),
+        backToWorkspaceBtn: document.getElementById('backToWorkspaceBtn'),
+        homeActiveProjectsList: document.getElementById('homeActiveProjectsList'),
+        homeRecycleBinPanel: document.getElementById('homeRecycleBinPanel'),
+        homeRecycleBinList: document.getElementById('homeRecycleBinList'),
+        emptyRecycleBinBtn: document.getElementById('emptyRecycleBinBtn'),
+        workspaceBeatDeck: document.getElementById('workspaceBeatDeck'),
+        workspaceLyricsPad: document.getElementById('workspaceLyricsPad'),
+        toggleTracksBtn: document.getElementById('toggleTracksBtn'),
+        tracksDrawerPanel: document.getElementById('tracksDrawerPanel'),
+        trackCountBadge: document.getElementById('trackCountBadge'),
+        trackListContainer: document.getElementById('trackListContainer'),
+        newTrackBtn: document.getElementById('newTrackBtn'),
+
+        beatSourceTabs: document.getElementById('beatSourceTabs'),
+        ytSourceCard: document.getElementById('ytSourceCard'),
+        localSourceCard: document.getElementById('localSourceCard'),
+
+        trackTitleInput: document.getElementById('trackTitleInput'),
+        beatSourceBadge: document.getElementById('beatSourceBadge'),
+        removeBeatBtn: document.getElementById('removeBeatBtn'),
+
+        emptyBeatPrompt: document.getElementById('emptyBeatPrompt'),
+        quickLocalAudioInput: document.getElementById('quickLocalAudioInput'),
+        quickYtUrlInput: document.getElementById('quickYtUrlInput'),
+        quickLoadYtBtn: document.getElementById('quickLoadYtBtn'),
+
+        ytUrlInput: document.getElementById('ytUrlInput'),
+        loadYtBtn: document.getElementById('loadYtBtn'),
+        localAudioInput: document.getElementById('localAudioInput'),
+        localFileLabel: document.getElementById('localFileLabel'),
+
+        ytEmbedWrapper: document.getElementById('ytEmbedWrapper'),
+        ytPlayerContainer: document.getElementById('ytPlayerContainer'),
+        ytPlayerMount: document.getElementById('ytPlayerMount'),
+        ytErrorFallback: document.getElementById('ytErrorFallback'),
+        ytErrorCodeLabel: document.getElementById('ytErrorCodeLabel'),
+        ytFallbackVideoId: document.getElementById('ytFallbackVideoId'),
+        ytWatchExternalLink: document.getElementById('ytWatchExternalLink'),
+        ytCopyLinkBtn: document.getElementById('ytCopyLinkBtn'),
+        ytFallbackAudioInput: document.getElementById('ytFallbackAudioInput'),
+
+        localAudioElement: document.getElementById('localAudioElement'),
+        localPlaybarWrapper: document.getElementById('localPlaybarWrapper'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playIcon: document.getElementById('playIcon'),
+        pauseIcon: document.getElementById('pauseIcon'),
+        jumpBackBtn: document.getElementById('jumpBackBtn'),
+        timelineSlider: document.getElementById('timelineSlider'),
+        currentTimeLabel: document.getElementById('currentTimeLabel'),
+        durationTimeLabel: document.getElementById('durationTimeLabel'),
+
+        sectionTagsBar: document.getElementById('sectionTagsBar'),
+        toggleBarsBtn: document.getElementById('toggleBarsBtn'),
+        barsStatusDot: document.getElementById('barsStatusDot'),
+        fontDecreaseBtn: document.getElementById('fontDecreaseBtn'),
+        fontIncreaseBtn: document.getElementById('fontIncreaseBtn'),
+        copyLyricsBtn: document.getElementById('copyLyricsBtn'),
+        barNumbersGutter: document.getElementById('barNumbersGutter'),
+        lyricsEditor: document.getElementById('lyricsEditor'),
+        barCountStat: document.getElementById('barCountStat'),
+        wordCountStat: document.getElementById('wordCountStat'),
+        fontSizeStat: document.getElementById('fontSizeStat'),
+        autoSaveLabel: document.getElementById('autoSaveLabel'),
+
+        openScratchpadBtn: document.getElementById('openScratchpadBtn'),
+        closeScratchpadBtn: document.getElementById('closeScratchpadBtn'),
+        scratchpadBackdrop: document.getElementById('scratchpadBackdrop'),
+        scratchpadDrawer: document.getElementById('scratchpadDrawer'),
+        scratchpadForm: document.getElementById('scratchpadForm'),
+        scratchCategorySelect: document.getElementById('scratchCategorySelect'),
+        scratchInput: document.getElementById('scratchInput'),
+        scratchpadList: document.getElementById('scratchpadList')
+      };
+
+      // Safe clone helper compatible across older and modern browsers
+      function deepClone(obj) {
+        try {
+          if (typeof structuredClone === 'function') {
+            return structuredClone(obj);
+          }
+        } catch (_) {}
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      // Load state from localStorage safely
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return deepClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          const tracks = Array.isArray(parsed.tracks) && parsed.tracks.length ? parsed.tracks : deepClone(DEFAULT_STATE.tracks);
+          const recycleBin = Array.isArray(parsed.recycleBin) ? parsed.recycleBin : [];
+          const activeTrackId = tracks.some((t) => t.id === parsed.activeTrackId) ? parsed.activeTrackId : tracks[0].id;
+          return {
+            ...deepClone(DEFAULT_STATE),
+            ...parsed,
+            viewMode: parsed.viewMode === 'home' ? 'home' : 'workspace',
+            homeTab: parsed.homeTab === 'bin' ? 'bin' : 'active',
+            activeTrackId,
+            tracks,
+            recycleBin,
+            scratchpad: Array.isArray(parsed.scratchpad) ? parsed.scratchpad : []
+          };
+        } catch (err) {
+          return deepClone(DEFAULT_STATE);
+        }
+      }
+
+      // Persist state to localStorage with brief visual indicator
+      function saveState(showSavedBadge = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (showSavedBadge && els.autoSaveLabel) {
+            els.autoSaveLabel.textContent = 'Saved';
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+              if (els.autoSaveLabel) {
+                els.autoSaveLabel.textContent = 'Auto-saved locally';
+              }
+            }, 1400);
+          }
+        } catch (err) {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      // Non-blocking toast banner helper (never uses alert())
+      let toastTimer = null;
+      function showToast(message) {
+        if (!els.toastBanner || !els.toastMessage) return;
+        els.toastMessage.textContent = message;
+        els.toastBanner.classList.remove('opacity-0', '-translate-y-3');
+        els.toastBanner.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          els.toastBanner.classList.add('opacity-0', '-translate-y-3');
+        }, 2200);
+      }
+
+      // Get currently active track object
+      function getActiveTrack() {
+        let track = state.tracks.find((t) => t.id === state.activeTrackId);
+        if (!track) {
+          if (!state.tracks.length) {
+            state.tracks.push({
+              id: `track-${Date.now()}`,
+              title: 'Untitled Track',
+              sourceType: 'none',
+              youtubeId: '',
+              localFileName: '',
+              lyrics: '',
+              updatedAt: Date.now()
+            });
+          }
+          track = state.tracks[0];
+          state.activeTrackId = track.id;
+        }
+        return track;
+      }
+
+      // Switch between Workspace Editor view and dedicated Projects Home view
+      function setViewMode(mode, persist = true) {
+        state.viewMode = mode === 'home' ? 'home' : 'workspace';
+        const isHome = state.viewMode === 'home';
+
+        if (isHome) {
+          els.projectsHomeView.classList.remove('hidden');
+          els.projectsHomeView.classList.add('flex');
+          els.workspaceBeatDeck.classList.add('hidden');
+          els.workspaceLyricsPad.classList.add('hidden');
+          els.tracksDrawerPanel.classList.add('hidden');
+          els.tracksDrawerPanel.classList.remove('flex');
+          renderProjectsHome();
+        } else {
+          els.projectsHomeView.classList.add('hidden');
+          els.projectsHomeView.classList.remove('flex');
+          els.workspaceBeatDeck.classList.remove('hidden');
+          els.workspaceLyricsPad.classList.remove('hidden');
+        }
+
+        if (persist) saveState(false);
+      }
+
+      // Create a new project track and optionally open it in the editor
+      function createProjectTrack(openEditorAfter = false) {
+        const nextNum = state.tracks.length + recycleBinCount() + 1;
+        const newTrack = {
+          id: `track-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title: `Track ${nextNum}`,
+          sourceType: 'none',
+          youtubeId: '',
+          localFileName: '',
+          lyrics: '',
+          updatedAt: Date.now()
+        };
+        state.tracks.push(newTrack);
+        state.activeTrackId = newTrack.id;
+        stopLocalAudio(true);
+        destroyYouTubePlayer();
+        if (els.ytUrlInput) els.ytUrlInput.value = '';
+        if (els.quickYtUrlInput) els.quickYtUrlInput.value = '';
+        loadActiveTrackLyrics();
+        renderBeatDeck();
+        renderTrackList();
+        renderProjectsHome();
+        saveState();
+        if (openEditorAfter) {
+          setViewMode('workspace');
+        }
+        showToast(`Created ${newTrack.title}`);
+      }
+
+      function recycleBinCount() {
+        return Array.isArray(state.recycleBin) ? state.recycleBin.length : 0;
+      }
+
+      // Move a project to Recycle Bin (never permanently lost immediately)
+      function moveTrackToRecycleBin(trackId) {
+        const idx = state.tracks.findIndex((t) => t.id === trackId);
+        if (idx === -1) return;
+
+        // If deleting the last remaining project, create a fresh empty project first so workspace stays usable
+        if (state.tracks.length === 1) {
+          const replacement = {
+            id: `track-${Date.now()}-fresh`,
+            title: 'Untitled Track',
+            sourceType: 'none',
+            youtubeId: '',
+            localFileName: '',
+            lyrics: '',
+            updatedAt: Date.now()
+          };
+          state.tracks.push(replacement);
+        }
+
+        const [removed] = state.tracks.splice(idx, 1);
+        removed.deletedAt = Date.now();
+        state.recycleBin.unshift(removed);
+
+        if (state.activeTrackId === trackId) {
+          state.activeTrackId = state.tracks[0].id;
+          stopLocalAudio(true);
+          destroyYouTubePlayer();
+          loadActiveTrackLyrics();
+          renderBeatDeck();
+        }
+
+        renderTrackList();
+        renderProjectsHome();
+        saveState();
+        showToast(`Moved "${removed.title || 'Untitled Track'}" to Recycle Bin`);
+      }
+
+      // Restore a project from Recycle Bin back to Projects
+      function restoreTrackFromBin(trackId) {
+        const idx = state.recycleBin.findIndex((t) => t.id === trackId);
+        if (idx === -1) return;
+        const [restored] = state.recycleBin.splice(idx, 1);
+        delete restored.deletedAt;
+        restored.updatedAt = Date.now();
+        state.tracks.unshift(restored);
+        state.activeTrackId = restored.id;
+
+        loadActiveTrackLyrics();
+        renderBeatDeck();
+        renderTrackList();
+        renderProjectsHome();
+        saveState();
+        showToast(`Restored "${restored.title || 'Untitled Track'}"`);
+      }
+
+      // Permanently delete a single project from Recycle Bin
+      function permanentlyDeleteTrack(trackId) {
+        const idx = state.recycleBin.findIndex((t) => t.id === trackId);
+        if (idx === -1) return;
+        const [deleted] = state.recycleBin.splice(idx, 1);
+        renderProjectsHome();
+        saveState();
+        showToast(`Permanently deleted "${deleted.title || 'Untitled Track'}"`);
+      }
+
+      // Empty all items in Recycle Bin
+      function emptyRecycleBin() {
+        if (!state.recycleBin.length) {
+          showToast('Recycle Bin is already empty');
+          return;
+        }
+        state.recycleBin = [];
+        renderProjectsHome();
+        saveState();
+        showToast('Recycle Bin emptied');
+      }
+
+      // Render dedicated Projects Home & Recycle Bin view
+      function renderProjectsHome() {
+        if (els.homeCountBadge) els.homeCountBadge.textContent = String(state.tracks.length);
+        if (els.activeProjectsTabCount) els.activeProjectsTabCount.textContent = String(state.tracks.length);
+        if (els.recycleBinTabCount) els.recycleBinTabCount.textContent = String(state.recycleBin.length);
+
+        const isBinTab = state.homeTab === 'bin';
+        els.homeTabActiveBtn.classList.toggle('glass-tab-active', !isBinTab);
+        els.homeTabBinBtn.classList.toggle('glass-tab-active', isBinTab);
+
+        if (isBinTab) {
+          els.homeActiveProjectsList.classList.add('hidden');
+          els.homeRecycleBinPanel.classList.remove('hidden');
+          els.homeRecycleBinPanel.classList.add('flex');
+        } else {
+          els.homeActiveProjectsList.classList.remove('hidden');
+          els.homeRecycleBinPanel.classList.add('hidden');
+          els.homeRecycleBinPanel.classList.remove('flex');
+        }
+
+        // Active projects list
+        els.homeActiveProjectsList.innerHTML = '';
+        state.tracks.forEach((track) => {
+          const isCurrent = track.id === state.activeTrackId;
+          const allLines = (track.lyrics || '').split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
+          const firstBarLine = allLines.find((l) => !/^\[.+\]$/.test(l)) || allLines[0] || '';
+          const lines = allLines.filter((l) => !/^\[.+\]$/.test(l)).length;
+          const hasCustomTitle = Boolean((track.title || '').trim()) && !/^Untitled Track$/i.test((track.title || '').trim());
+          const displayTitle = hasCustomTitle
+            ? track.title.trim()
+            : firstBarLine || 'Untitled Track';
+          const beatMeta =
+            track.sourceType === 'local' && track.localFileName
+              ? `MP3/WAV: ${track.localFileName}`
+              : track.sourceType === 'youtube' && track.youtubeId
+              ? `YouTube: ${track.youtubeId}`
+              : 'No beat attached';
+
+          const card = document.createElement('div');
+          card.className = `glass-pill rounded-2xl p-3.5 flex flex-col justify-between gap-3 ${
+            isCurrent ? 'border-black dark:border-white' : ''
+          }`;
+
+          card.innerHTML = `
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-sinhala text-sm font-bold truncate text-black dark:text-white">${escapeHtml(displayTitle)}</span>
+                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-black text-white dark:bg-white dark:text-black badge-solid-invert shrink-0">Active</span>' : ''}
+              </div>
+              ${hasCustomTitle && firstBarLine ? `<span class="font-sinhala text-xs truncate text-black dark:text-white">${escapeHtml(firstBarLine)}</span>` : ''}
+              <span class="font-sans text-[11px] truncate text-black dark:text-white">${escapeHtml(beatMeta)}</span>
+              <span class="font-sans text-[11px] text-black dark:text-white">${lines} ${lines === 1 ? 'bar' : 'bars'}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#D4D4D8] dark:border-[#2E2E2E]">
+              <button
+                type="button"
+                class="proj-open-btn px-3 py-1.5 rounded-xl text-xs font-sans font-bold bg-black text-white dark:bg-white dark:text-black badge-solid-invert active:scale-95 transition"
+              >
+                Open
+              </button>
+              <button
+                type="button"
+                class="proj-delete-btn glass-pill px-3 py-1.5 rounded-xl text-xs font-sans font-semibold active:scale-95 transition"
+              >
+                Delete
+              </button>
+            </div>
+          `;
+
+          card.querySelector('.proj-open-btn').addEventListener('click', () => {
+            state.activeTrackId = track.id;
+            stopLocalAudio(false);
+            loadActiveTrackLyrics();
+            renderBeatDeck();
+            renderTrackList();
+            setViewMode('workspace');
+            saveState();
+            showToast(`Opened ${track.title || 'Untitled Track'}`);
+          });
+
+          card.querySelector('.proj-delete-btn').addEventListener('click', () => {
+            moveTrackToRecycleBin(track.id);
+          });
+
+          els.homeActiveProjectsList.appendChild(card);
+        });
+
+        // Recycle Bin list
+        els.homeRecycleBinList.innerHTML = '';
+        if (!state.recycleBin.length) {
+          els.homeRecycleBinList.innerHTML = `
+            <div class="col-span-full rounded-2xl p-6 text-center text-xs font-sans text-black dark:text-white border border-dashed border-[#D4D4D8] dark:border-[#2E2E2E]">
+              Recycle Bin is empty. Deleted projects appear here.
+            </div>
+          `;
+          return;
+        }
+
+        state.recycleBin.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'glass-pill rounded-2xl p-3.5 flex flex-col justify-between gap-3';
+
+          const preview = (item.lyrics || '').trim().split('\n')[0] || 'No lyrics written';
+
+          card.innerHTML = `
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="font-sans text-sm font-bold truncate text-black dark:text-white">${escapeHtml(item.title || 'Untitled Track')}</span>
+              <span class="font-sinhala text-xs truncate text-black dark:text-white">${escapeHtml(preview)}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#D4D4D8] dark:border-[#2E2E2E]">
+              <button
+                type="button"
+                class="bin-restore-btn px-3 py-1.5 rounded-xl text-xs font-sans font-bold bg-black text-white dark:bg-white dark:text-black badge-solid-invert active:scale-95 transition"
+              >
+                Restore
+              </button>
+              <button
+                type="button"
+                class="bin-perm-delete-btn glass-pill px-3 py-1.5 rounded-xl text-xs font-sans font-semibold active:scale-95 transition"
+              >
+                Delete Forever
+              </button>
+            </div>
+          `;
+
+          card.querySelector('.bin-restore-btn').addEventListener('click', () => {
+            restoreTrackFromBin(item.id);
+          });
+
+          card.querySelector('.bin-perm-delete-btn').addEventListener('click', () => {
+            permanentlyDeleteTrack(item.id);
+          });
+
+          els.homeRecycleBinList.appendChild(card);
+        });
+      }
+
+      // Sync Beat Deck UI with active track's beat source
+      function renderBeatDeck() {
+        const track = getActiveTrack();
+        els.trackTitleInput.value = track.title || 'Untitled Track';
+
+        const hasLocal = track.sourceType === 'local' && Boolean(track.localFileName);
+        const hasYouTube = track.sourceType === 'youtube' && Boolean(track.youtubeId);
+        const hasAnyBeat = hasLocal || hasYouTube;
+
+        // Toggle Remove button visibility
+        if (hasAnyBeat) {
+          els.removeBeatBtn.classList.remove('hidden');
+          els.removeBeatBtn.classList.add('inline-flex');
+        } else {
+          els.removeBeatBtn.classList.add('hidden');
+          els.removeBeatBtn.classList.remove('inline-flex');
+        }
+
+        // Toggle Empty Beat Prompt vs Active Beat UI
+        if (!hasAnyBeat) {
+          els.emptyBeatPrompt.classList.remove('hidden');
+          els.ytEmbedWrapper.classList.add('hidden');
+          els.localPlaybarWrapper.classList.add('hidden');
+          els.localPlaybarWrapper.classList.remove('flex');
+          els.beatSourceBadge.textContent = 'No Beat Loaded';
+          els.localFileLabel.textContent = 'Choose MP3 or WAV from device...';
+          stopLocalAudio(true);
+          destroyYouTubePlayer();
+          return;
+        }
+
+        els.emptyBeatPrompt.classList.add('hidden');
+
+        if (hasYouTube) {
+          stopLocalAudio(true);
+          els.localPlaybarWrapper.classList.add('hidden');
+          els.localPlaybarWrapper.classList.remove('flex');
+          els.ytEmbedWrapper.classList.remove('hidden');
+          els.beatSourceBadge.textContent = `YT Beat (${track.youtubeId})`;
+          if (els.ytUrlInput && !els.ytUrlInput.value) {
+            els.ytUrlInput.value = `https://www.youtube.com/watch?v=${track.youtubeId}`;
+          }
+          mountYouTubeVideo(track.youtubeId);
+        } else if (hasLocal) {
+          destroyYouTubePlayer();
+          els.ytEmbedWrapper.classList.add('hidden');
+          els.localPlaybarWrapper.classList.remove('hidden');
+          els.localPlaybarWrapper.classList.add('flex');
+          els.beatSourceBadge.textContent = track.localFileName;
+          els.localFileLabel.textContent = track.localFileName;
+        }
+      }
+
+      // Remove currently loaded beat from active track
+      function removeActiveBeat() {
+        const track = getActiveTrack();
+        track.sourceType = 'none';
+        track.youtubeId = '';
+        track.localFileName = '';
+        if (els.ytUrlInput) els.ytUrlInput.value = '';
+        if (els.quickYtUrlInput) els.quickYtUrlInput.value = '';
+        if (els.localAudioInput) els.localAudioInput.value = '';
+        if (els.quickLocalAudioInput) els.quickLocalAudioInput.value = '';
+        if (els.ytFallbackAudioInput) els.ytFallbackAudioInput.value = '';
+        stopLocalAudio(true);
+        destroyYouTubePlayer();
+        renderBeatDeck();
+        renderTrackList();
+        saveState();
+        showToast('Beat removed');
+      }
+
+      // Load local audio file from an <input type="file">
+      function handleLocalAudioFile(file) {
+        if (!file) return;
+        const track = getActiveTrack();
+
+        if (localObjectUrl) {
+          try {
+            URL.revokeObjectURL(localObjectUrl);
+          } catch (_) {}
+        }
+        localObjectUrl = URL.createObjectURL(file);
+
+        track.sourceType = 'local';
+        track.localFileName = file.name;
+        track.youtubeId = '';
+
+        if (!track.title || track.title === 'Untitled Track') {
+          track.title = file.name.replace(/\.[^/.]+$/, '');
+        }
+
+        els.localAudioElement.src = localObjectUrl;
+        els.localAudioElement.load();
+        els.timelineSlider.value = 0;
+        els.currentTimeLabel.textContent = '0:00';
+        els.durationTimeLabel.textContent = '0:00';
+
+        renderBeatDeck();
+        renderTrackList();
+        saveState();
+        syncBeatSourceTabs('local');
+
+        els.localAudioElement.play().then(() => {
+          updatePlayPauseIcons(true);
+        }).catch(() => {
+          updatePlayPauseIcons(false);
+        });
+
+        showToast(`Loaded: ${file.name}`);
+      }
+
+      // Load YouTube URL/ID into active track
+      function handleYouTubeLoad(rawUrl) {
+        const vid = extractYouTubeId(rawUrl);
+        if (!vid) {
+          showToast('Enter a valid YouTube link');
+          return;
+        }
+        const track = getActiveTrack();
+        track.sourceType = 'youtube';
+        track.youtubeId = vid;
+        track.localFileName = '';
+
+        if (els.ytUrlInput) els.ytUrlInput.value = rawUrl.trim();
+        if (els.quickYtUrlInput) els.quickYtUrlInput.value = rawUrl.trim();
+
+        renderBeatDeck();
+        renderTrackList();
+        saveState();
+        syncBeatSourceTabs('youtube');
+        showToast('YouTube beat loaded');
+      }
+
+      // Update Play/Pause button icons
+      function updatePlayPauseIcons(isPlaying) {
+        if (isPlaying) {
+          els.playIcon.classList.add('hidden');
+          els.pauseIcon.classList.remove('hidden');
+        } else {
+          els.playIcon.classList.remove('hidden');
+          els.pauseIcon.classList.add('hidden');
+        }
+      }
+
+      // Render Track Switcher cards
+      function renderTrackList() {
+        els.trackCountBadge.textContent = String(state.tracks.length);
+        if (els.homeCountBadge) els.homeCountBadge.textContent = String(state.tracks.length);
+        els.trackListContainer.innerHTML = '';
+
+        state.tracks.forEach((track) => {
+          const isActive = track.id === state.activeTrackId;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `text-left p-2.5 rounded-2xl border transition active:scale-[0.98] flex flex-col gap-1 ${
+            isActive
+              ? 'bg-[#D4D4D8] dark:bg-[#2A2A2A] border-black dark:border-white font-semibold'
+              : 'bg-[#E4E4E7] dark:bg-[#1E1E1E] border-[#D4D4D8] dark:border-[#2E2E2E] hover:bg-[#D4D4D8] dark:hover:bg-[#2A2A2A]'
+          }`;
+
+          const badgeText =
+            track.sourceType === 'local' && track.localFileName
+              ? track.localFileName
+              : track.sourceType === 'youtube' && track.youtubeId
+              ? `YT • ${track.youtubeId}`
+              : 'No Beat';
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-bold truncate text-black dark:text-white">${escapeHtml(track.title || 'Untitled Track')}</span>
+              ${isActive ? '<span class="w-2 h-2 rounded-full bg-black dark:bg-white shrink-0"></span>' : ''}
+            </div>
+            <span class="text-[10px] truncate text-black dark:text-white">${escapeHtml(badgeText)}</span>
+          `;
+
+          card.addEventListener('click', () => {
+            if (track.id === state.activeTrackId) return;
+            state.activeTrackId = track.id;
+            stopLocalAudio(false);
+            loadActiveTrackLyrics();
+            renderBeatDeck();
+            renderTrackList();
+            saveState();
+            showToast(`Switched to ${track.title || 'Untitled Track'}`);
+          });
+
+          els.trackListContainer.appendChild(card);
+        });
+      }
+
+      // Load lyrics for active track into editor
+      function loadActiveTrackLyrics() {
+        const track = getActiveTrack();
+        els.lyricsEditor.value = track.lyrics || '';
+        updateEditorMetrics();
+        syncGutterScroll();
+      }
+
+      // Update bar numbers gutter, bar count, word count, and font size readout
+      function updateEditorMetrics() {
+        const text = els.lyricsEditor.value || '';
+        const lines = text.split('\n');
+        const lineCount = Math.max(1, lines.length);
+
+        if (state.showBars) {
+          els.barNumbersGutter.classList.remove('hidden');
+          els.barsStatusDot.classList.remove('opacity-30');
+          const nums = [];
+          for (let i = 1; i <= lineCount; i++) {
+            nums.push(String(i));
+          }
+          els.barNumbersGutter.textContent = nums.join('\n');
+        } else {
+          els.barNumbersGutter.classList.add('hidden');
+          els.barsStatusDot.classList.add('opacity-30');
+        }
+
+        const nonEmptyBars = lines.filter((l) => l.trim().length > 0 && !/^\[.+\]$/.test(l.trim())).length;
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+
+        els.barCountStat.textContent = `${nonEmptyBars} ${nonEmptyBars === 1 ? 'Bar' : 'Bars'}`;
+        els.wordCountStat.textContent = `${words} ${words === 1 ? 'Word' : 'Words'}`;
+        els.fontSizeStat.textContent = `${state.fontSize}px`;
+
+        const pxSize = `${state.fontSize}px`;
+        els.lyricsEditor.style.fontSize = pxSize;
+        els.barNumbersGutter.style.fontSize = pxSize;
+      }
+
+      // Keep bar numbers gutter scroll aligned with textarea scroll
+      function syncGutterScroll() {
+        els.barNumbersGutter.scrollTop = els.lyricsEditor.scrollTop;
+      }
+
+      // Insert text at current cursor position in lyrics editor
+      function insertAtCursor(snippet) {
+        const ta = els.lyricsEditor;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        const before = ta.value.slice(0, start);
+        const after = ta.value.slice(end);
+
+        const needsLeadingNewline = before.length > 0 && !before.endsWith('\n');
+        const prefix = needsLeadingNewline ? '\n' : '';
+        const toInsert = `${prefix}${snippet}\n`;
+
+        ta.value = before + toInsert + after;
+        const nextPos = start + toInsert.length;
+        ta.focus();
+        ta.setSelectionRange(nextPos, nextPos);
+
+        const track = getActiveTrack();
+        track.lyrics = ta.value;
+        updateEditorMetrics();
+        saveState();
+      }
+
+      // Escape HTML for safe dynamic rendering
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Apply light or dark theme class on <html>
+      function applyTheme() {
+        if (state.theme === 'light') {
+          els.html.classList.remove('dark');
+        } else {
+          state.theme = 'dark';
+          els.html.classList.add('dark');
+        }
+      }
+
+      // Format seconds as M:SS
+      function formatTime(seconds) {
+        const total = Math.max(0, Math.floor(Number(seconds) || 0));
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      }
+
+      // Extract a 11-character YouTube video ID from common URLs or raw IDs
+      function extractYouTubeId(input) {
+        const raw = String(input || '').trim();
+        if (!raw) return '';
+        if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+        try {
+          const url = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
+          if (url.hostname.includes('youtu.be')) {
+            const id = url.pathname.replace(/^\/+/, '').split('/')[0];
+            return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : '';
+          }
+          const vParam = url.searchParams.get('v');
+          if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
+          const parts = url.pathname.split('/').filter(Boolean);
+          const embedIdx = parts.findIndex((p) => p === 'embed' || p === 'shorts' || p === 'live');
+          if (embedIdx !== -1 && parts[embedIdx + 1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[embedIdx + 1])) {
+            return parts[embedIdx + 1];
+          }
+        } catch (_) {
+          const match = raw.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})(?:[?&/]|$)/);
+          if (match && match[1]) return match[1];
+        }
+        return '';
+      }
+
+      // Pause and optionally reset local audio element
+      function stopLocalAudio(resetSource = false) {
+        try {
+          els.localAudioElement.pause();
+          if (resetSource) {
+            els.localAudioElement.removeAttribute('src');
+            els.localAudioElement.load();
+            if (localObjectUrl) {
+              try {
+                URL.revokeObjectURL(localObjectUrl);
+              } catch (_) {}
+              localObjectUrl = null;
+            }
+          }
+        } catch (_) {}
+        updatePlayPauseIcons(false);
+      }
+
+      // Destroy active YouTube IFrame player instance cleanly
+      function destroyYouTubePlayer() {
+        try {
+          if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+            ytPlayer.destroy();
+          }
+        } catch (_) {}
+        ytPlayer = null;
+        if (els.ytPlayerMount) {
+          els.ytPlayerMount.innerHTML = '';
+        }
+      }
+
+      // Show fallback UI when YouTube blocks embedding or reports an error code
+      function showYouTubeFallback(videoId, errorCode = 153) {
+        if (els.ytPlayerContainer) els.ytPlayerContainer.classList.add('hidden');
+        if (els.ytErrorFallback) els.ytErrorFallback.classList.remove('hidden');
+        if (els.ytErrorCodeLabel) els.ytErrorCodeLabel.textContent = String(errorCode || 153);
+        if (els.ytFallbackVideoId) els.ytFallbackVideoId.textContent = videoId ? `ID: ${videoId}` : '';
+        if (els.ytWatchExternalLink) {
+          els.ytWatchExternalLink.href = videoId
+            ? `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
+            : 'https://www.youtube.com';
+        }
+      }
+
+      // Ensure YouTube IFrame API script is loaded once
+      function ensureYouTubeApi(onReady) {
+        if (window.YT && typeof window.YT.Player === 'function') {
+          ytApiReady = true;
+          onReady();
+          return;
+        }
+        const prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () {
+          ytApiReady = true;
+          ytApiLoading = false;
+          if (typeof prevReady === 'function') prevReady();
+          onReady();
+        };
+        if (!ytApiLoading) {
+          ytApiLoading = true;
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.async = true;
+          tag.onerror = () => {
+            ytApiLoading = false;
+          };
+          document.head.appendChild(tag);
+        }
+      }
+
+      // Mount a YouTube video into the player container with error fallback handling
+      function mountYouTubeVideo(videoId) {
+        if (!videoId) return;
+        if (els.ytPlayerContainer) els.ytPlayerContainer.classList.remove('hidden');
+        if (els.ytErrorFallback) els.ytErrorFallback.classList.add('hidden');
+        if (els.ytWatchExternalLink) {
+          els.ytWatchExternalLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+        }
+
+        destroyYouTubePlayer();
+        const mountId = `yt-frame-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const mountDiv = document.createElement('div');
+        mountDiv.id = mountId;
+        mountDiv.className = 'w-full h-full';
+        els.ytPlayerMount.appendChild(mountDiv);
+
+        ensureYouTubeApi(() => {
+          try {
+            ytPlayer = new window.YT.Player(mountId, {
+              videoId,
+              width: '100%',
+              height: '100%',
+              playerVars: {
+                playsinline: 1,
+                rel: 0,
+                modestbranding: 1
+              },
+              events: {
+                onError: (event) => {
+                  const code = event && typeof event.data !== 'undefined' ? event.data : 153;
+                  showYouTubeFallback(videoId, code);
+                }
+              }
+            });
+          } catch (_) {
+            showYouTubeFallback(videoId, 153);
+          }
+        });
+      }
+
+      // Toggle active segmented tab and card highlight for beat source mode
+      function syncBeatSourceTabs(mode) {
+        const selected = mode === 'youtube' ? 'youtube' : 'local';
+        document.querySelectorAll('.source-mode-tab').forEach((tab) => {
+          tab.classList.toggle('glass-tab-active', tab.dataset.sourceTab === selected);
+        });
+        if (els.localSourceCard) {
+          els.localSourceCard.classList.toggle('border-black', selected === 'local');
+          els.localSourceCard.classList.toggle('dark:border-white', selected === 'local');
+        }
+        if (els.ytSourceCard) {
+          els.ytSourceCard.classList.toggle('border-black', selected === 'youtube');
+          els.ytSourceCard.classList.toggle('dark:border-white', selected === 'youtube');
+        }
+      }
+
+      // Scratchpad Drawer Open / Close
+      function openScratchpad() {
+        els.scratchpadBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+        els.scratchpadBackdrop.classList.add('opacity-100', 'pointer-events-auto');
+        els.scratchpadDrawer.classList.remove('translate-y-full', 'pointer-events-none');
+        els.scratchpadDrawer.classList.add('translate-y-0', 'pointer-events-auto');
+        renderScratchpad();
+      }
+
+      function closeScratchpad() {
+        els.scratchpadBackdrop.classList.remove('opacity-100', 'pointer-events-auto');
+        els.scratchpadBackdrop.classList.add('opacity-0', 'pointer-events-none');
+        els.scratchpadDrawer.classList.remove('translate-y-0', 'pointer-events-auto');
+        els.scratchpadDrawer.classList.add('translate-y-full', 'pointer-events-none');
+      }
+
+      // Render Scratchpad list filtered by category
+      function renderScratchpad() {
+        document.querySelectorAll('.sp-tab').forEach((tab) => {
+          tab.classList.toggle('glass-tab-active', tab.dataset.cat === state.scratchFilter);
+        });
+
+        const items =
+          state.scratchFilter === 'all'
+            ? state.scratchpad
+            : state.scratchpad.filter((item) => item.category === state.scratchFilter);
+
+        els.scratchpadList.innerHTML = '';
+
+        if (!items.length) {
+          els.scratchpadList.innerHTML = `
+            <div class="rounded-2xl p-6 text-center text-xs text-black dark:text-white border border-dashed border-[#D4D4D8] dark:border-[#2E2E2E]">
+              No notes in this category yet. Add a rhyme, punchline, or ad-lib above.
+            </div>
+          `;
+          return;
+        }
+
+        items.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'glass-pill rounded-2xl p-3 flex items-center justify-between gap-2.5';
+
+          const catLabel = String(item.category || 'note').toUpperCase();
+
+          card.innerHTML = `
+            <button type="button" class="sp-insert-btn flex-1 text-left flex flex-col gap-1 min-w-0" title="Tap to insert into lyrics">
+              <span class="inline-flex self-start px-2 py-0.5 rounded-lg text-[10px] font-sans font-bold bg-black text-white dark:bg-white dark:text-black badge-solid-invert">${escapeHtml(catLabel)}</span>
+              <span class="font-sinhala text-sm text-black dark:text-white break-words">${escapeHtml(item.text)}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Delete note"
+              class="sp-delete-btn p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 transition shrink-0"
+              title="Delete"
+            >
+              <svg class="w-4 h-4 text-black dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+            </button>
+          `;
+
+          card.querySelector('.sp-insert-btn').addEventListener('click', () => {
+            closeScratchpad();
+            insertAtCursor(item.text);
+            showToast('Inserted into lyrics');
+          });
+
+          card.querySelector('.sp-delete-btn').addEventListener('click', () => {
+            state.scratchpad = state.scratchpad.filter((n) => n.id !== item.id);
+            renderScratchpad();
+            saveState();
+            showToast('Note deleted');
+          });
+
+          els.scratchpadList.appendChild(card);
+        });
+      }
+
+      // Bind all UI and audio event listeners
+      function bindEvents() {
+        // Theme toggle
+        els.themeToggleBtn.addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          saveState();
+        });
+
+        // Dedicated Home view toggle & controls
+        els.openHomeBtn.addEventListener('click', () => {
+          const nextMode = state.viewMode === 'home' ? 'workspace' : 'home';
+          setViewMode(nextMode);
+        });
+
+        els.backToWorkspaceBtn.addEventListener('click', () => {
+          setViewMode('workspace');
+        });
+
+        els.homeTabActiveBtn.addEventListener('click', () => {
+          state.homeTab = 'active';
+          renderProjectsHome();
+          saveState(false);
+        });
+
+        els.homeTabBinBtn.addEventListener('click', () => {
+          state.homeTab = 'bin';
+          renderProjectsHome();
+          saveState(false);
+        });
+
+        els.homeNewProjectBtn.addEventListener('click', () => {
+          createProjectTrack(false);
+        });
+
+        els.emptyRecycleBinBtn.addEventListener('click', emptyRecycleBin);
+
+        // Beats drawer toggle
+        els.toggleTracksBtn.addEventListener('click', () => {
+          const isHidden = els.tracksDrawerPanel.classList.contains('hidden');
+          if (isHidden) {
+            els.tracksDrawerPanel.classList.remove('hidden');
+            els.tracksDrawerPanel.classList.add('flex');
+          } else {
+            els.tracksDrawerPanel.classList.add('hidden');
+            els.tracksDrawerPanel.classList.remove('flex');
+          }
+        });
+
+        // Create new track
+        els.newTrackBtn.addEventListener('click', () => {
+          const nextNum = state.tracks.length + 1;
+          const newTrack = {
+            id: `track-${Date.now()}`,
+            title: `Track ${nextNum}`,
+            sourceType: 'none',
+            youtubeId: '',
+            localFileName: '',
+            lyrics: ''
+          };
+          state.tracks.push(newTrack);
+          state.activeTrackId = newTrack.id;
+          stopLocalAudio(true);
+          destroyYouTubePlayer();
+          if (els.ytUrlInput) els.ytUrlInput.value = '';
+          if (els.quickYtUrlInput) els.quickYtUrlInput.value = '';
+          loadActiveTrackLyrics();
+          renderBeatDeck();
+          renderTrackList();
+          saveState();
+          showToast(`Created ${newTrack.title}`);
+        });
+
+        // Track title edit
+        els.trackTitleInput.addEventListener('input', () => {
+          const track = getActiveTrack();
+          track.title = els.trackTitleInput.value;
+          track.updatedAt = Date.now();
+          renderTrackList();
+          renderProjectsHome();
+          saveState(false);
+        });
+
+        // Beat source mode tabs
+        els.beatSourceTabs.addEventListener('click', (e) => {
+          const tab = e.target.closest('.source-mode-tab');
+          if (!tab) return;
+          syncBeatSourceTabs(tab.dataset.sourceTab);
+        });
+
+        // Remove Beat button
+        els.removeBeatBtn.addEventListener('click', removeActiveBeat);
+
+        // Local file upload listeners (Drawer, Empty Prompt, YT Fallback)
+        els.localAudioInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleLocalAudioFile(file);
+        });
+
+        els.quickLocalAudioInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleLocalAudioFile(file);
+        });
+
+        els.ytFallbackAudioInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleLocalAudioFile(file);
+        });
+
+        // YouTube load listeners (Drawer & Quick Empty Prompt)
+        els.loadYtBtn.addEventListener('click', () => {
+          handleYouTubeLoad(els.ytUrlInput.value);
+        });
+
+        els.ytUrlInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleYouTubeLoad(els.ytUrlInput.value);
+          }
+        });
+
+        els.quickLoadYtBtn.addEventListener('click', () => {
+          handleYouTubeLoad(els.quickYtUrlInput.value);
+        });
+
+        els.quickYtUrlInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleYouTubeLoad(els.quickYtUrlInput.value);
+          }
+        });
+
+        // Copy YouTube link in fallback card
+        els.ytCopyLinkBtn.addEventListener('click', () => {
+          const track = getActiveTrack();
+          const url = track.youtubeId ? `https://www.youtube.com/watch?v=${track.youtubeId}` : '';
+          if (!url) return;
+          try {
+            const tmp = document.createElement('textarea');
+            tmp.value = url;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast('YouTube link copied');
+          } catch (_) {
+            showToast('Could not copy link');
+          }
+        });
+
+        // Play / Pause local audio
+        els.playPauseBtn.addEventListener('click', () => {
+          if (!els.localAudioElement.src) {
+            showToast('Upload an MP3 or WAV beat first');
+            return;
+          }
+          if (els.localAudioElement.paused) {
+            els.localAudioElement.play().then(() => {
+              updatePlayPauseIcons(true);
+            }).catch(() => {
+              showToast('Unable to play audio file');
+            });
+          } else {
+            els.localAudioElement.pause();
+            updatePlayPauseIcons(false);
+          }
+        });
+
+        // Jump Back 5s
+        els.jumpBackBtn.addEventListener('click', () => {
+          if (!els.localAudioElement.src) return;
+          els.localAudioElement.currentTime = Math.max(0, (els.localAudioElement.currentTime || 0) - 5);
+          showToast('-5s');
+        });
+
+        // Audio metadata & playback time updates
+        els.localAudioElement.addEventListener('loadedmetadata', () => {
+          const dur = els.localAudioElement.duration || 0;
+          els.durationTimeLabel.textContent = formatTime(dur);
+          els.timelineSlider.max = dur > 0 ? dur : 100;
+        });
+
+        els.localAudioElement.addEventListener('timeupdate', () => {
+          const cur = els.localAudioElement.currentTime || 0;
+          const dur = els.localAudioElement.duration || 0;
+          els.currentTimeLabel.textContent = formatTime(cur);
+          if (dur > 0) {
+            els.durationTimeLabel.textContent = formatTime(dur);
+            els.timelineSlider.max = dur;
+          }
+          if (!isScrubbing) {
+            els.timelineSlider.value = cur;
+          }
+        });
+
+        els.localAudioElement.addEventListener('play', () => updatePlayPauseIcons(true));
+        els.localAudioElement.addEventListener('pause', () => updatePlayPauseIcons(false));
+        els.localAudioElement.addEventListener('ended', () => {
+          updatePlayPauseIcons(false);
+          els.timelineSlider.value = 0;
+          els.currentTimeLabel.textContent = '0:00';
+        });
+
+        // Timeline scrubbing
+        els.timelineSlider.addEventListener('input', () => {
+          isScrubbing = true;
+          els.currentTimeLabel.textContent = formatTime(parseFloat(els.timelineSlider.value) || 0);
+        });
+
+        els.timelineSlider.addEventListener('change', () => {
+          const targetTime = parseFloat(els.timelineSlider.value) || 0;
+          if (els.localAudioElement.src) {
+            els.localAudioElement.currentTime = targetTime;
+          }
+          isScrubbing = false;
+        });
+
+        // Section tag quick insert chips
+        els.sectionTagsBar.addEventListener('click', (e) => {
+          const chip = e.target.closest('.section-chip');
+          if (!chip) return;
+          insertAtCursor(chip.dataset.section);
+        });
+
+        // Toggle line/bar numbers
+        els.toggleBarsBtn.addEventListener('click', () => {
+          state.showBars = !state.showBars;
+          updateEditorMetrics();
+          syncGutterScroll();
+          saveState();
+        });
+
+        // Font size A- / A+
+        els.fontDecreaseBtn.addEventListener('click', () => {
+          state.fontSize = Math.max(13, state.fontSize - 1);
+          updateEditorMetrics();
+          saveState();
+        });
+
+        els.fontIncreaseBtn.addEventListener('click', () => {
+          state.fontSize = Math.min(30, state.fontSize + 1);
+          updateEditorMetrics();
+          saveState();
+        });
+
+        // Copy full lyrics
+        els.copyLyricsBtn.addEventListener('click', () => {
+          const content = els.lyricsEditor.value || '';
+          if (!content.trim()) {
+            showToast('Nothing to copy yet');
+            return;
+          }
+          try {
+            const tmp = document.createElement('textarea');
+            tmp.value = content;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast('Lyrics copied');
+          } catch (_) {
+            showToast('Copy failed');
+          }
+        });
+
+        // Lyrics editor typing & scrolling
+        els.lyricsEditor.addEventListener('input', () => {
+          const track = getActiveTrack();
+          track.lyrics = els.lyricsEditor.value;
+          track.updatedAt = Date.now();
+          updateEditorMetrics();
+          syncGutterScroll();
+          saveState();
+        });
+
+        els.lyricsEditor.addEventListener('scroll', syncGutterScroll);
+
+        // Scratchpad drawer open / close
+        els.openScratchpadBtn.addEventListener('click', openScratchpad);
+        els.closeScratchpadBtn.addEventListener('click', closeScratchpad);
+        els.scratchpadBackdrop.addEventListener('click', closeScratchpad);
+
+        // Scratchpad category filter tabs
+        document.querySelectorAll('.sp-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.scratchFilter = tab.dataset.cat || 'all';
+            renderScratchpad();
+            saveState(false);
+          });
+        });
+
+        // Scratchpad note submission
+        els.scratchpadForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = (els.scratchInput.value || '').trim();
+          if (!text) {
+            showToast('Write a rhyme, punchline, or ad-lib first');
+            return;
+          }
+          const category = els.scratchCategorySelect.value || 'rhyme';
+          state.scratchpad.unshift({
+            id: `note-${Date.now()}`,
+            category,
+            text
+          });
+          els.scratchInput.value = '';
+          renderScratchpad();
+          saveState();
+          showToast('Note saved');
+        });
+      }
+
+      // Initialize app on load
+      function init() {
+        applyTheme();
+        syncBeatSourceTabs('local');
+        renderTrackList();
+        renderProjectsHome();
+        loadActiveTrackLyrics();
+        renderBeatDeck();
+        renderScratchpad();
+        setViewMode(state.viewMode, false);
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
