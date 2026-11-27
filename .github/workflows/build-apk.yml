@@ -34,7 +34,7 @@ jobs:
 
           if [ -f "lytream-src.zip" ]; then
             unzip -o lytream-src.zip -d _src || true
-            FOUND=$(find _src -type f \( -iname "index.html" -o -iname "index" \) | head -n 1 || true)
+            FOUND=$(find _src -type f \( -iname "index*" -o -iname "*.html" \) | head -n 1 || true)
             if [ -n "$FOUND" ]; then
               cp "$FOUND" www/index.html
             fi
@@ -43,19 +43,23 @@ jobs:
 
           if [ -f "www.zip" ] && [ ! -f "www/index.html" ]; then
             unzip -o www.zip -d _www || true
-            FOUND=$(find _www -type f \( -iname "index.html" -o -iname "index" \) | head -n 1 || true)
+            FOUND=$(find _www -type f \( -iname "index*" -o -iname "*.html" \) | head -n 1 || true)
             if [ -n "$FOUND" ]; then
               cp "$FOUND" www/index.html
             fi
             rm -rf _www
           fi
 
-          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
-            cp index.html www/index.html
+          if [ ! -f "www/index.html" ]; then
+            FOUND=$(find . -maxdepth 2 -type f \( -iname "index*" -o -iname "*.html" \) ! -path "./.git/*" ! -path "./.github/*" | head -n 1 || true)
+            if [ -n "$FOUND" ]; then
+              cp "$FOUND" www/index.html
+            fi
           fi
 
           if [ ! -f "www/index.html" ]; then
-            echo "index.html not found in repo or zip!"
+            echo "Files in repo:"
+            ls -la
             exit 1
           fi
 
